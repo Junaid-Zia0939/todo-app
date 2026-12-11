@@ -89,12 +89,12 @@ app.post("/todo/:id", async (req, res) => {
   }
 });
 
-app.delete("/todo/:id", async (req, res) => {
+app.post("/todo/:id/delete", async (req, res) => {
   try {
     await Todo.findByIdAndDelete(req.params.id);
-    res.json({ success: true });
+    res.redirect("/");
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).send(error.message);
   }
 });
 
