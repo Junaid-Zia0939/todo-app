@@ -59,7 +59,7 @@ app.use(async (req, res, next) => {
 app.get("/", async (req, res) => {
   try {
     const todos = await Todo.find().sort({ date: -1 });
-    res.render("index", { todos });
+    res.render("home", { todos });
   } catch (error) {
     res.status(500).send(error.message);
   }
