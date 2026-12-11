@@ -33,7 +33,9 @@
             <p><%= t.description %></p>
             <p><%= t.date %></p>
             <button onclick='update(<%- JSON.stringify(t) %>)' >Edit</button>
-            <button onclick="remove('<%= t._id %>')" >Remove</button>
+            <form action="/todo/<%= t._id %>/delete" method="post" style="display:inline;">
+            <button type="submit">Remove</button>
+            </form>
         </div>
         <% }) %>
     </div>
