@@ -65,7 +65,7 @@ app.get("/", async (req, res) => {
   }
 });
 
-app.post("/todos", async (req, res) => {
+app.post("/todo", async (req, res) => {
   try {
     await Todo.create({
       title: req.body.title,
@@ -77,12 +77,24 @@ app.post("/todos", async (req, res) => {
   }
 });
 
-app.post("/todos/:id/delete", async (req, res) => {
+app.post("/todo/:id", async (req, res) => {
   try {
-    await Todo.findByIdAndDelete(req.params.id);
+    await Todo.findByIdAndUpdate(req.params.id, {
+      title: req.body.title,
+      description: req.body.description,
+    });
     res.redirect("/");
   } catch (error) {
     res.status(500).send(error.message);
+  }
+});
+
+app.delete("/todo/:id", async (req, res) => {
+  try {
+    await Todo.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
