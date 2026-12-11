@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Application</title>
+    <link rel="stylesheet" href="/global.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <button type="button" class="create-todo-button" onclick="document.querySelector('#create-todo-dialog').showModal()">
+        Create new todo
+    </button>
+
+    <dialog id="create-todo-dialog" class="create-todo-dialog">
+        <form action="/todo" method="post">
+            <h2>Create new todo</h2>
+            <input type="text" name="title" placeholder="Todo title" required>
+            <textarea name="description" placeholder="Description (optional)" rows="4"></textarea>
+            <div class="dialog-buttons">
+                <button type="submit">Create todo</button>
+                <button type="button" onclick="document.querySelector('#create-todo-dialog').close()">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <input type="search" id="todo-search" placeholder="Search todos by title or description" aria-label="Search todos">
+
+    <div class="todo-container" >
+        <% todos.forEach(t => { %>
+        <div class="todo">
+            <h3><%= t.title%></h3>
+            <p><%= t.description %></p>
+            <p><%= t.date %></p>
+            <button onclick='update(<%- JSON.stringify(t) %>)' >Edit</button>
+            <button onclick="remove('<%= t._id %>')" >Remove</button>
+        </div>
+        <% }) %>
+    </div>
+
+    <div class="update-todo">
+    </div>
+    
+    <script>
+        const searchInput = document.querySelector("#todo-search");
+
+        searchInput.addEventListener("input", () => {
+            const searchText = searchInput.value.toLowerCase();
+            const todos = document.querySelectorAll(".todo");
+
+            todos.forEach((todo) => {
+                const title = todo.querySelector("h3").textContent.toLowerCase();
+                const description = todo.querySelector("p").textContent.toLowerCase();
+                todo.style.display = title.includes(searchText) || description.includes(searchText)
+                    ? "flex"
+                    : "none";
+            });
+        });
+
+        const updateTodoContainer = document.querySelector(".update-todo");
+
+        function update({_id, title, description, date}) {
+            console.log(_id, title, description, date);
+            const formHtml = `
+                <form action="/todo/${_id}" method="post">
+                    <label for="edit-title">Title</label>
+                    <input id="edit-title" type="text" name="title" value="${title}" placeholder="Enter todo title">
+                    <label for="edit-description">Description</label>
+                    <textarea id="edit-description" name="description" placeholder="Enter todo description" rows="5" cols="40">${description}</textarea>
+                    <p>${date}</p>
+                    <input type="submit" value="Update">
+                </form>
+                <button onclick="closeUpdateBox()">Close</button>
+                `;
+            updateTodoContainer.innerHTML = formHtml;
+            updateTodoContainer.style.display = "flex";
+        }
+
+        function closeUpdateBox() {
+            updateTodoContainer.style.display = "none";
+        }
+
+        async function remove(id) {
+            const res = await fetch(`/todo/${id}`, {
+                method: "DELETE"
+            });
+
+            if (res.ok) {
+                window.location.reload(); // Reloads the updated list from GET /
+            }
+        }
+    </script>
+</body>
+</html>

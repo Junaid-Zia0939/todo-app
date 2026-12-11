@@ -1,0 +1,101 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  padding-inline: 20px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+nav {
+  background-color: rgba(128, 128, 128, 0.624);
+  h1 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  margin-block: 10px;
+  padding-block: 10px;
+  border-radius: 10px;
+  position: sticky;
+  top: 10px;
+}
+
+.create-todo-button {
+  padding: 10px 16px;
+  cursor: pointer;
+  margin-block: 20px;
+}
+
+.create-todo-dialog {
+  margin: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 10px;
+  width: min(90%, 400px);
+}
+
+.create-todo-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.create-todo-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-todo-dialog input,
+.create-todo-dialog textarea,
+.dialog-buttons button {
+  padding: 10px;
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+#todo-search {
+  width: min(100%, 400px);
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.todo-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  .todo {
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(128, 128, 128, 0.624);
+    border-radius: 10px;
+    padding: 10px;
+    gap: 20px;
+  }
+}
+
+.update-todo {
+  display: none;
+  height: 100vh;
+  width: 100vw;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(128, 128, 128, 0.624);
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  form {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
