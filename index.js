@@ -1,8 +1,8 @@
 import express from "express";
 import dotenv from "dotenv/config";
 import mongoose from "mongoose";
+import path from "path";
 
-// instantiate express
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -40,11 +40,12 @@ const todoSchema = new mongoose.Schema({
 
 const Todo = mongoose.models.Todo || mongoose.model("Todo", todoSchema);
 
-// config ejs & static files
 app.set("view engine", "ejs");
-app.use(express.static("public"));
+app.set("views", path.resolve("views"));
+app.use(express.static(path.resolve("public")));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
-// ensure database connection before handling routes
 app.use(async (req, res, next) => {
   try {
     await connectToDatabase();
@@ -57,15 +58,31 @@ app.use(async (req, res, next) => {
 
 app.get("/", async (req, res) => {
   try {
-    const todo = {
-      title: "Some todo",
-      description: "Some description",
-    };
-
-    await Todo.create(todo);
-    res.json("todo created");
+    const todos = await Todo.find().sort({ date: -1 });
+    res.render("index", { todos });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).send(error.message);
+  }
+});
+
+app.post("/todos", async (req, res) => {
+  try {
+    await Todo.create({
+      title: req.body.title,
+      description: req.body.description,
+    });
+    res.redirect("/");
+  } catch (error) {
+    res.status(500).send(error.message);
+  }
+});
+
+app.post("/todos/:id/delete", async (req, res) => {
+  try {
+    await Todo.findByIdAndDelete(req.params.id);
+    res.redirect("/");
+  } catch (error) {
+    res.status(500).send(error.message);
   }
 });
 
